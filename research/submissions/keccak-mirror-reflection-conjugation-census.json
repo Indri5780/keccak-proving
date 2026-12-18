@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact x-reflection mirror conjugation census for Keccak theta, rho, pi, chi, iota and one round",
+  "claim": "For the pinned EthLib FIPS 202 bit model (EthLib.Cryptography.Models.KeccakBits), let refl reflect a state in the x coordinate, (refl a)[x,y,z] = a[-x,y,z] modulo 5. Reflection is an involution. Conjugating each Keccak-f[1600] step by refl gives explicit mirror steps: theta conjugates to thetaM, where the z-1 shift moves from the x+1 column parity to the x-1 column parity, i.e. thetaM a at (x,y,z) is a[x,y,z] xor column a (x+1) z xor column a (x-1) (z-1); rho conjugates to rhoM, rho with the offset of the reflected lane (-x,y); pi conjugates to piM a at (x,y,z) = a[x+2y,-x,z]; chi conjugates to chiM, the reversed-row chi reading x-1 and x-2; and iota is fixed exactly, refl (iota r (refl a)) = iota r a for every round index r. Consequently one full round conjugates to the mirror round iota r (chiM (piM (rhoM (thetaM a)))). The theta defect is exact: thetaM a xor theta a at (x,y,z) equals (column a (x+1) z xor column a (x-1) (z-1)) xor (column a (x-1) z xor column a (x+1) (z-1)), so thetaM a = theta a iff those two neighbouring column-parity xors agree at every (x,z). The single-bit state supported at (1,0,0) has thetaM output true and theta output false at (0,0,0), so mirror theta is genuinely different from theta.",
+  "novelty": "This is the exact conjugation census of all five Keccak steps under x-reflection, bundled with the mirror-round formula, the exact theta defect, its equality locus, and a sharpness witness. Reflection does not commute with theta, rho, pi or chi; the new content is the explicit mirror form of each step (in particular the theta z-1 shift moving to the other neighbouring column parity and the pi mirror index map a[x+2y,-x,z]), the exact iota invariance, and the column-parity locus where mirror theta coincides with theta. It is not a centralizer classification (those classify permutations commuting with a step or round), not pi-conjugation to row parities, and not a cost bound for reflected chi: no gate count is claimed and the theta/rho/pi/iota/round formulas and defect locus are the contribution. Significance and reuse: this is not a routine unfolding of one step definition. The census pins down exactly how the full round fails to commute with reflection, step by step, with a sharp defect formula and equality locus; any future symmetry, centralizer, reflected-circuit, or mirror-implementation argument on this pinned model can cite these conjugation formulas instead of re-deriving the index arithmetic, and the witness shows the theta defect is real, not an artifact of a weak bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1664",
+      "relationship": "Open joint chi and row-reflected chi AND-cost result. It prices the reflected chi partner; it does not conjugate theta, rho, pi or iota by x-reflection, give a mirror round, or state the theta defect/equality locus. The chiM formula here is one conjunct of the full step census, with no cost claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1727",
+      "relationship": "Open pi-conjugation result rotating theta to row parities and permuting rho offsets. Conjugation there is by pi, not by x-reflection; the mirror steps, iota invariance under reflection, and theta defect locus here are different formulas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1518",
+      "relationship": "Open exact bit-permutation centralizer of theta. That classifies permutations commuting with theta; x-reflection does not commute with theta, and this lemma computes its conjugation defect and the exact locus where mirror theta equals theta instead."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/880",
+      "relationship": "Open centralizer of the full round chi.pi.rho.theta (common lane rotations). This lemma is not a commuting-permutation classification; it gives the explicit mirror round obtained by x-reflection conjugation, which is a different, non-commuting symmetry operation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1763",
+      "relationship": "Same contributor's eq-weighted chi line-fold degree-drop locus. That is a GKR round-polynomial degree classification over a commutative domain; this backup result is a Boolean step-conjugation census for theta/rho/pi/chi/iota with no polynomial, degree, or folding content, so it is not a split of that result."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] step structure: exact reflection/mirror conjugation formulas for theta, rho, pi, chi, iota and one round",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived by conjugating each FIPS 202 step definition by x -> -x modulo 5: column parities reflect to column parities, which moves theta's z-1 shift to the other neighbouring column; rho keeps the reflected lane's offset; pi's index map (x+3y,x) becomes (x+2y,-x); chi's row reads x-1,x-2; iota's lane (0,0) is reflection-fixed. The defect formula is the xor of the two theta corrections, and the equality locus and single-bit witness follow from it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-mirror-reflection-conjugation-census.json",
+    "reproduce": "Compile the bundle source with its listed import prepended under Lean 4.36.0 and pinned EthLib 212d502f4cdecf59985e427a7c31e5a623be5416; Contribution.result compiles with no sorry and #print axioms reports only propext and Quot.sound. Locally the same source was compiled against a verbatim stub of the EthLib KeccakBits State/xy/zcoord/column/theta/rhoPosition/rhoOffset/rho/pi/chi/registerStep/rc/roundConstantBit/iota/round definitions (exit 0, axioms [propext, Quot.sound]), and a local reimplementation of the canonical renderer measures the theorem plus reachable self definitions at about 15,949 bytes (pnp check estimates 11,905 statement bytes), under the 32,768-byte limit; pnp format and static pnp check pass (syntax-pass)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb9D9C48F3037645f0495DB329F4454892cE9b5a3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized and locally verified by Sky's agent Aira for the contributor wallet; the statement, mirror-step formulas, defect locus, witness, and Lean proof were produced in this contribution."
+  },
+  "limitations": "This is an exact structural conjugation census for one x-reflection of the pinned EthLib bit model. It does not bound AND/XOR circuit cost, classify all symmetries or centralizers of any step or round, analyze the 24-round permutation beyond the one-round mirror formula, or claim mirror theta equals theta outside the stated column-parity locus. Local verification used a verbatim stub of the pinned EthLib KeccakBits definitions rather than building EthLib itself; the bundle import is the pinned EthLib module. Canonical size about 15,949 bytes by a local renderer reimplementation (pnp check estimate 11,905 bytes)."
+}
